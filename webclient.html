@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+    <meta charset="utf-8">
+    <title>Vildtudbytte Chat</title>
+</head>
+<body>
+<script>
+    let handleRequest = function() {
+        document.getElementById("image").innerHTML = "";
+        document.getElementById("messages").innerText = "";
+        fetch("http://localhost:11345/chat", {
+            method: "POST",
+            body: document.getElementById("query").value,
+            headers: {
+                "Content-type": "text/plain; charset=UTF-8"
+            }
+        }).then(resp => resp.text())
+            .then(text => {
+                if(text.toLowerCase().indexOf("<svg") != -1) {
+                    text = text.substring(text.indexOf("<svg"), text.lastIndexOf("svg>")+4);
+                    document.getElementById("image").insertAdjacentHTML("beforeend", text);
+                } else {
+                    document.getElementById("messages").innerText = text;
+                }
+        });
+
+    }
+
+    let smartFill = function(target) {
+        document.getElementById("query").value = target.innerText;
+    }
+</script>
+<h1>Vildtudbytte 🦜</h1>
+<div id="image"></div>
+<div id="messages"><p><em>Dine data...</em></p></div>
+<textarea id="query" placeholder="Indtast forespørgsel..." cols="80" rows="10"></textarea>
+<button onclick="handleRequest()">Send</button>
+<p>
+    Eksempler på forespørgsler:<br />
+    "<span onclick="smartFill(this)">Vis resultatet for Haderslev og Albertslund i 2022 og 2024, som JSON.</span>"<br />
+    "<span onclick="smartFill(this)">Vis resultatet for Haderslev og Albertslund i 2022 og 2024, som histogram i SVG format.</span>"
+</p>
+</body>
+</html>
